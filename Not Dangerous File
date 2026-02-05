@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Very Safe File</title>
+  <style>
+    :root{
+      --base-size: 20px;
+      --max-size: 64px;
+      --grow-step: 4px;
+    }
+
+    body{
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 10% 10%, #ffe6f0 0%, #fff0f6 40%, #fff 100%);
+      margin: 0;
+      padding: 2rem;
+    }
+
+    .card{
+      background: whitesmoke;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 2rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1{
+      margin: 0 0 0.5rem 0;
+      font-size: 1.4rem;
+      color: #cd4c91;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      justify-content:center;
+    }
+
+    .question{
+      margin: .75rem 0 1.5rem;
+      color: #333;
+    }
+
+    .buttons{
+      display:flex;
+      gap:1rem;
+      justify-content:center;
+      align-items:center;
+    }
+
+    button{
+      cursor: pointer;
+      border: none;
+      padding: .6rem 1.1rem;
+      border-radius: 999px;
+      font-size: var(--base-size);
+      transition: transform .25s ease, font-size .25s ease, box-shadow .12s ease;
+      box-shadow: 0 6px 14px rgba(178,34,111,0.12);
+      background: linear-gradient(180deg, #ff6fa8, #ff4c8b);
+      color: white;
+      user-select: none;
+    }
+
+    button:active{ transform: translateY(2px) scale(.98); }
+
+    button#no{
+      background: linear-gradient(180deg, #ddd, #bbb);
+      color: #333;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    /* Class that increases the visual size (scale) */
+    .grow {
+      transform-origin: center;
+      transform: scale(1.18);
+      box-shadow: 0 10px 30px rgba(178,34,111,0.18);
+    }
+
+    /* We'll control the actual font-size via JS for repeated increases */
+    .result{
+      margin-top: 1rem;
+      font-weight: 600;
+      color: #6b2b5b;
+    }
+
+    .hint{
+      margin-top: 0.5rem;
+      color: #000000;
+      font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="q">
+    <h1 id="q">💌Will you be my Valentine Forever?</h1>
+    <p class="question">There's only one right option</p>
+
+    <div class="buttons" aria-hidden="false">
+      <button id="yes" aria-pressed="false" title="Say Yes">Yes</button>
+      <button id="no" title="Say No">No</button>
+    </div>
+
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="hint">Laeeqah I Love You❤️,And You're The Best GF ever</div>
+  </div>
+
+  <script>
+    (function () {
+      const yesBtn = document.getElementById('yes');
+      const noBtn = document.getElementById('no');
+      const result = document.getElementById('result');
+
+      // Keep track of the yes button's font size (in px).
+      const root = document.documentElement;
+      const computedBase = parseFloat(getComputedStyle(root).getPropertyValue('--base-size')) || 20;
+      const growStep = parseFloat(getComputedStyle(root).getPropertyValue('--grow-step')) || 4;
+      const maxSize = parseFloat(getComputedStyle(root).getPropertyValue('--max-size')) || 64;
+
+      let currentSize = computedBase; // px
+
+      // Helper to apply the current font-size to the Yes button
+      function applyYesSize() {
+        yesBtn.style.fontSize = currentSize + 'px';
+        // add a short-lived "grow" class for a pop
+        yesBtn.classList.add('grow');
+        setTimeout(() => yesBtn.classList.remove('grow'), 300);
+      }
+
+      // When user clicks No, increase the Yes font-size until max
+      noBtn.addEventListener('click', () => {
+        if (currentSize < maxSize) {
+          currentSize = Math.min(maxSize, currentSize + growStep);
+          applyYesSize();
+          result.textContent = `Why No? `;
+        } else {
+          // optional playful behavior when at maxS
+          result.textContent = `Calm Down Laqs It Won't Get Any Bigger💖`;
+          yesBtn.classList.add('grow');
+          setTimeout(() => yesBtn.classList.remove('grow'), 300);
+        }
+        // for accessibility, mark pressed state on no (momentary)
+        noBtn.setAttribute('aria-pressed', 'true');
+        setTimeout(() => noBtn.setAttribute('aria-pressed', 'false'), 200);
+      });
+
+      // When user clicks Yes, show a message and reset size (optional)
+      yesBtn.addEventListener('click', () => {
+        result.textContent = `Yaayy!!! You're my Valentine❤️`;
+        // small celebration: pulse
+        yesBtn.classList.add('grow');
+        setTimeout(() => yesBtn.classList.remove('grow'), 500);
+
+
+        yesBtn.setAttribute('aria-pressed', 'true');
+        setTimeout(() => yesBtn.setAttribute('aria-pressed', 'false'), 200);
+      });
+
+      // initialize
+      applyYesSize();
+    })();
+  </script>
+</body>
+</html>
